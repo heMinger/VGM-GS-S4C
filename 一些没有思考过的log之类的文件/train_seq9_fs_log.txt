@@ -1,0 +1,13 @@
+Using custom split file: /home/lmh/VGM-GS-S4C/ssc_gs/splits/kitti360_seq9_train_files.txt
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 423, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 145, in main
+    ds = Kitti360Dataset(
+  File "/home/lmh/VGM-GS-S4C/s4c/datasets/kitti_360/kitti_360_dataset.py", line 166, in __init__
+    self._datapoints = self._load_split(self.split_path, self._img_ids)
+  File "/home/lmh/VGM-GS-S4C/s4c/datasets/kitti_360/kitti_360_dataset.py", line 280, in _load_split
+    return list(map(split_line, lines))
+  File "/home/lmh/VGM-GS-S4C/s4c/datasets/kitti_360/kitti_360_dataset.py", line 278, in split_line
+    return seq, id, segments[2][0] == "r"
+IndexError: list index out of range

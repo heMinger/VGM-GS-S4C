@@ -1,0 +1,23 @@
+INFO:root:Loading FF checkpoint: /home/lmh/VGM-GS-S4C/checkpoints/latest.pt
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+INFO:dinov2:using MLP layer as FFN
+  0%|          | 0/5 [00:00<?, ?it/s]  0%|          | 0/5 [00:00<?, ?it/s]
+[debug] mapanything_cache sample_index=0 file=/home/lmh/KITTI-mini/ssc_gs_pointcloud_cache/00000000.npz exists=True (seq_id_int=0 frame_id=0)
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/scripts/evaluate_ff_sscbench.py", line 792, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/scripts/evaluate_ff_sscbench.py", line 527, in main
+    out = model(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff/scene_model.py", line 690, in forward
+    quats = torch.zeros((means_velo.shape[0], 4), device=means_velo.device, dtype=means_velo.dtype)
+AttributeError: 'NoneType' object has no attribute 'shape'

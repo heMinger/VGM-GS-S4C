@@ -1,0 +1,18 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using custom split file: ssc_gs/splits/kitti360_mini_train_files.txt
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 449, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 427, in main
+    _run_one_batch(batch[0], step=global_step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 351, in _run_one_batch
+    loss_free_space = loss_free_space + free_space_loss_depth_based(
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/losses.py", line 227, in free_space_loss_depth_based
+    mask_expanded = mask.expand(B, H, W, num_samples).float()
+RuntimeError: The expanded size of the tensor (64) must match the existing size (1408) at non-singleton dimension 3.  Target sizes: [1, 376, 1408, 64].  Tensor sizes: [376, 1408]

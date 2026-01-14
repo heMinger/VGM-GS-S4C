@@ -1,0 +1,598 @@
+version: "1.0"
+language: "zh-CN"
+project:
+  name: "基于大模型先验与高斯体细化的自监督语义场景补全"
+  english_name: "Self-Supervised Semantic Scene Completion with Large-Model Prior and Gaussian Refinement"
+  repo_path: "/home/lmh/VGM-GS-S4C"
+  references:
+    s4c_repo: "https://github.com/ahayler/s4c/tree/main"
+    gaussianformer_repo: "https://github.com/huang-yh/GaussianFormer"
+    gsplat_repo: "https://github.com/nerfstudio-project/gsplat"
+    mapanything_repo: "https://github.com/facebookresearch/map-anything"
+    kitti360_docs: "https://www.cvlibs.net/datasets/kitti-360/documentation.php"
+
+scope:
+  included:
+    - "KITTI-360 单目图像序列训练（无 3D GT）"
+    - "2D photometric + 2D 语义伪标签自监督"
+    - "MapAnything 几何初始化 + GaussianFormer 风格三步细化（Self-Encoding/ICA/Refinement）"
+    - "gsplat 渲染 RGB/语义用于监督"
+    - "加入自由空间/射线一致性（free-space/ray consistency）"
+    - "Mask2Former 生成原始分辨率伪标签（Cityscapes 19 trainId）+ 每像素置信度"
+    - "动态物体区域 mask/降权（photo/sem/free-space 一致处理）"
+    - "SSCBench KITTI-360 与 S4C 完全一致评测口径（含 refined voxel GT）"
+  excluded:
+    - "test-time optimization / per-scene optimization（已明确不做）"
+    - "服务化 HTTP API（对话未讨论；missing）"
+
+goals:
+  business_goal: "在无 3D GT 前提下，单张 RGB 推理输出 3D 占据与语义补全"
+  kpi:
+    metrics:
+      - name: "IoU"
+        minimum: 41
+        unit: "percent"
+        protocol: "SSCBench KITTI-360（与 S4C 一致）"
+      - name: "mIoU"
+        minimum: 11
+        unit: "percent"
+        protocol: "SSCBench KITTI-360（与 S4C 一致）"
+
+assumptions_and_constraints:
+  constraints:
+    - "训练不使用 3D Ground Truth；仅用 2D photometric 与 2D 语义伪标签"
+    - "推理：单张 RGB feed-forward；不做 test-time 优化"
+    - "推理允许使用相机内参 K；允许使用 KITTI-360 固定标定外参（cam↔velo 等）"
+    - "评测严格按 SSCBench/S4C 设定与 refined voxel GT"
+  assumptions:
+    - text: "MapAnything 在单张 RGB + K 条件下可提供足够稳定的初始化点集"
+      missing: true
+    - text: "Mask2Former Cityscapes19 在 KITTI-360 上的伪标签噪声水平可接受"
+      missing: true
+    - text: "训练资源足以支持原始分辨率 + 多视角监督 + 冻结 DINOv2 + gsplat"
+      missing: true
+
+requirements:
+  functional:
+    - id: "FR-01"
+      description: "单目输入与多视角自监督训练（相邻多帧 + 未来随机侧视角混合），推理单帧 feed-forward"
+      priority: "P0"
+      preconditions:
+        - "可读取 KITTI-360 图像、标定、位姿"
+        - "可读取 2D 语义伪标签与置信度"
+      outputs:
+        - "可训练并收敛的 feed-forward 模型"
+      decisions:
+        content: "训练允许相邻多帧 + 未来随机侧视角混合；推理单帧"
+        rationale: "训练多视角仅作为自监督信号；推理仍满足单视角约束"
+        impact: ["数据采样模块", "训练脚本", "渲染监督视角管理"]
+        alternatives_mentioned:
+          - "严格只用未来随机侧视角（S4C 风格）"
+          - "严格只用相邻短基线帧"
+    - id: "FR-02"
+      description: "MapAnything 初始化高斯（点云→Gaussians），用于解决冷启动"
+      priority: "P0"
+      preconditions:
+        - "MapAnything 可用或缓存可用"
+        - "相机内参 K 可用；（训练/评测）位姿/外参可用"
+      outputs:
+        - "初始化高斯集合（用于 refinement）"
+      decisions:
+        content: "推理阶段单张 RGB 也运行 MapAnything 作为初始化"
+        rationale: "与设计路线一致：单图→MapAnything→GaussianFormer 三步→体素"
+        impact: ["推理耗时/显存", "初始化质量上限", "整体可达指标风险"]
+        alternatives_mentioned:
+          - "MapAnything 仅做离线 teacher，蒸馏到单图网络"
+          - "单图伪深度反投影初始化高斯"
+          - "高斯仅训练用，推理直接输出体素"
+    - id: "FR-03"
+      description: "Frozen DINOv2 提取 2D 特征，通过 ICA 注入 3D 高斯"
+      priority: "P0"
+      preconditions:
+        - "DINOv2 权重可用且冻结"
+      outputs:
+        - "用于 ICA 的 2D 特征图/金字塔"
+      missing_details:
+        - "DINOv2 型号（ViT-Base/Large）"
+        - "adapter 结构与输出维度（如映射到 256）"
+    - id: "FR-04"
+      description: "复用 GaussianFormer 架构：Self-Encoding / ICA / Refinement + Densification（补全生长）"
+      priority: "P0"
+      preconditions:
+        - "高斯属性集合（mu/q/s/alpha/feat/rgb/sem_logits）可用"
+      outputs:
+        - "细化后的 Gaussians"
+      missing_details:
+        - "densification 触发条件与超参"
+    - id: "FR-05"
+      description: "使用 gsplat 渲染 RGB 与语义多通道，用于自监督训练"
+      priority: "P0"
+      preconditions:
+        - "渲染器可在目标分辨率运行"
+      outputs:
+        - "渲染 RGB/语义/（深度或等价中间量）"
+    - id: "FR-06"
+      description: "加入自由空间/射线一致性（free-space/ray consistency）以提升 occupancy IoU"
+      priority: "P0"
+      preconditions:
+        - "可从渲染获得深度或透射率等中间量"
+      outputs:
+        - "free-space loss 项"
+      decisions:
+        content: "第一版默认加入 free-space；实现顺序先用渲染深度 D_hat，再补透射率 T(t)"
+        rationale: "为达 IoU≥41 的关键约束；比伪深度更稳"
+        impact: ["loss 模块", "渲染输出需求", "训练稳定性与指标上限"]
+        alternatives_mentioned:
+          - "不加几何约束，仅 photo+sem"
+          - "在 free-space 基础上再加伪深度正则（DepthAnything3 等）"
+    - id: "FR-07"
+      description: "2D 语义伪标签：Mask2Former（Cityscapes 19 trainId）生成原始分辨率 label + 像素置信度"
+      priority: "P0"
+      preconditions:
+        - "可运行 Mask2Former Cityscapes 19"
+      outputs:
+        - "原始分辨率伪语义标签"
+        - "原始分辨率每像素置信度图"
+      decisions:
+        content: "第一版选择重生成原始分辨率伪标签（而非上采样 192x640）"
+        rationale: "避免上采样边界锯齿/噪声导致 mIoU 暗损"
+        impact: ["数据预处理成本", "语义监督质量", "训练稳定性"]
+        alternatives_mentioned:
+          - "保持 192x640 伪标签，将渲染结果下采样再监督"
+          - "把 192x640 伪标签上采样到原图再监督"
+    - id: "FR-08"
+      description: "动态物体区域 mask/降权（photo/sem/free-space 一致）"
+      priority: "P0"
+      preconditions:
+        - "伪标签可识别动态 thing 类"
+      outputs:
+        - "动态区域不参与/弱参与监督"
+      decisions:
+        content: "第一版默认屏蔽动态类"
+        rationale: "避免动态导致 free-space 与语义/光度冲突"
+        impact: ["loss mask 逻辑", "可监督像素比例", "训练收敛与上限"]
+        alternatives_mentioned:
+          - "先不管动态（更简单但上限受影响）"
+    - id: "FR-09"
+      description: "评测输出对齐 SSCBench/S4C（含 refined voxel GT）"
+      priority: "P0"
+      preconditions:
+        - "SSCBench voxel GT 与 label_maps 可用（S4C 口径）"
+      outputs:
+        - "IoU/mIoU 指标"
+
+  non_functional:
+    - id: "NFR-01"
+      description: "分辨率、内参/外参、坐标系必须一致且可追溯"
+      priority: "P0"
+    - id: "NFR-02"
+      description: "可复现（固定评测协议与配置记录）"
+      priority: "P0"
+      missing_details:
+        - "随机种子/版本记录规范"
+    - id: "NFR-03"
+      description: "性能/成本可控（原始分辨率 + gsplat；MapAnything 推理开销需可控）"
+      priority: "P1"
+      missing_details:
+        - "吞吐/显存/时延目标"
+    - id: "NFR-04"
+      description: "工程可维护性（模块边界清晰、配置集中、日志可定位）"
+      priority: "P1"
+      missing_details:
+        - "日志字段与监控指标清单"
+
+data:
+  datasets:
+    kitti360:
+      root_path: "/data/lmh_data/KITTI360"
+      pose_path: "/data/lmh_data/KITTI360/poses"
+      exists_confirmed: false
+      missing_note: "对话给定路径，但未在环境中验证存在性"
+    pseudo_labels:
+      current_resolution_only: "192x640"
+      planned_generation:
+        model: "Mask2Former"
+        label_space: "Cityscapes trainId (19 classes)"
+        output_resolution: "native/original image resolution"
+        confidence:
+          enabled: true
+          definition: "缺失/待确认（logits/entropy/margin 等）"
+      storage:
+        path: "缺失/待确认"
+        format: "缺失/待确认"
+    sscbench:
+      protocol: "SSCBench KITTI-360 (S4C-compatible)"
+      voxel_gt: "S4C refined voxel GT"
+      storage:
+        sscbench_root: "缺失/待确认"
+        voxel_gt_path: "缺失/待确认"
+
+interfaces:
+  apis:
+    - id: "CLI-01"
+      name: "ff_train.py"
+      type: "cli"
+      purpose: "feed-forward 训练（多视角自监督 + MapAnything 初始化 + gsplat 渲染监督）"
+      method_and_path: "CLI: python ssc_gs/ff_train.py"
+      request_params:
+        missing: true
+        note: "对话未提供完整命令/参数集合"
+      response:
+        outputs:
+          - "stdout 日志"
+          - "checkpoint（路径/格式缺失）"
+      error_codes:
+        missing: true
+    - id: "CLI-02"
+      name: "evaluate_ff_sscbench.py"
+      type: "cli"
+      purpose: "SSCBench 评测（feed-forward Gaussians→体素）"
+      method_and_path: "CLI: python ssc_gs/scripts/evaluate_ff_sscbench.py"
+      request_params:
+        required:
+          - name: "--sscbench_data_root"
+            type: "string"
+            required: true
+            validation: "path exists"
+            example: "/path/to/kitti_360_sscbench"
+            missing: true
+          - name: "--voxel_gt_path"
+            type: "string"
+            required: true
+            validation: "path exists"
+            example: "/path/to/voxel_gt"
+            missing: true
+          - name: "--checkpoint"
+            type: "string"
+            required: true
+            validation: "file/dir exists"
+            example: "/path/to/checkpoint_or_dir"
+            missing: true
+        optional:
+          - name: "--native_resolution"
+            type: "bool"
+            required: false
+            default: false
+            note: "禁用 resize，使用原始分辨率"
+      response:
+        outputs:
+          - "console metrics: IoU/mIoU（按 12.8/25.6/51.2m）"
+      error_codes:
+        missing: true
+    - id: "PY-01"
+      name: "MapAnythingInitializer.infer_points_from_window"
+      type: "python"
+      purpose: "从视角窗口推理点集并缓存"
+      signature:
+        missing: false
+        inputs:
+          - name: "images_m11_chw"
+            type: "List[Tensor(3,H,W)]"
+            required: true
+          - name: "K_norm_list"
+            type: "List[Tensor(3,3)]"
+            required: true
+          - name: "camtoworld_list"
+            type: "List[Tensor(4,4)]"
+            required: true
+          - name: "images_raw_01_chw"
+            type: "Optional[List[Tensor(3,H_raw,W_raw)]]"
+            required: false
+          - name: "image_paths"
+            type: "Optional[List[str]]"
+            required: false
+          - name: "sample_index"
+            type: "int"
+            required: true
+        outputs:
+          - name: "points_world"
+            type: "Tensor(N,3)"
+      errors:
+        - code: "MISSING_DEPENDENCY"
+          meaning: "MapAnything 依赖未安装"
+          handling: "抛异常（RuntimeError）"
+          confirmed_in_dialog: false
+        - code: "CACHE_MISS_CACHED_ONLY"
+          meaning: "cached_only 模式下缓存不存在"
+          handling: "抛异常（RuntimeError）"
+          confirmed_in_dialog: false
+    - id: "PY-02"
+      name: "FFSceneModel.forward"
+      type: "python"
+      purpose: "输入单/多视角，输出 Gaussians（及中间量）"
+      signature:
+        missing: false
+        inputs:
+          - name: "imgs_m11_chw"
+            type: "List[Tensor(3,H,W)]"
+            required: true
+          - name: "Ks_norm"
+            type: "List[Tensor(3,3)]"
+            required: true
+          - name: "camtoworlds"
+            type: "List[Tensor(4,4)]"
+            required: true
+          - name: "encoder_index"
+            type: "int"
+            required: true
+          - name: "supervise_indices"
+            type: "List[int]"
+            required: true
+          - name: "init_points_world"
+            type: "Optional[Tensor(P,3)]"
+            required: false
+        outputs:
+          - name: "means_world"
+            type: "Tensor(P,3)"
+          - name: "scales"
+            type: "Tensor(P,3)"
+          - name: "opacities"
+            type: "Tensor(P)"
+          - name: "rgb"
+            type: "Tensor(P,3)"
+          - name: "sem_logits"
+            type: "Tensor(P,Classes)"
+          - name: "pred_depth"
+            type: "Optional[Tensor(1,1,h,w)]"
+      error_codes:
+        missing: true
+
+error_codes:
+  - code: "MISSING_TBD"
+    meaning: "缺失/待确认：对话未定义统一错误码体系"
+    handling: "缺失/待确认"
+    missing: true
+
+config:
+  files:
+    - name: "project-spec.md"
+      purpose: "可读设计文档"
+    - name: "project-spec.yaml"
+      purpose: "结构化规范与对齐记录"
+  items:
+    - name: "kitti360_data_path"
+      meaning: "KITTI-360 数据根目录"
+      default: "/data/lmh_data/KITTI360"
+      recommended_range: null
+      confirmed_in_dialog: true
+    - name: "kitti360_pose_path"
+      meaning: "KITTI-360 poses 路径"
+      default: "/data/lmh_data/KITTI360/poses"
+      confirmed_in_dialog: true
+    - name: "pseudo_seg_path"
+      meaning: "2D 语义伪标签根目录"
+      default: "/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr"
+      confirmed_in_dialog: true
+      note: "第一版决定改为 Mask2Former 原始分辨率伪标签；该默认值将被替换（缺失/待确认具体新路径）"
+    - name: "supervision_frame_sampling"
+      meaning: "训练监督视角采样策略"
+      default: "adjacent_multiframe + random_future_sideviews"
+      confirmed_in_dialog: true
+    - name: "inference_input"
+      meaning: "推理输入"
+      default: "single_rgb + K (+ fixed extrinsics allowed)"
+      confirmed_in_dialog: true
+    - name: "pose_usage"
+      meaning: "位姿使用策略"
+      default: "训练优先固定 KITTI-360 官方位姿；是否 pose refinement 仅作为后续 ablation"
+      confirmed_in_dialog: true
+    - name: "free_space_loss"
+      meaning: "自由空间/射线一致性 loss"
+      default: "enabled"
+      confirmed_in_dialog: true
+      details_missing: true
+    - name: "dynamic_masking"
+      meaning: "动态物体区域 mask/降权"
+      default: "enabled"
+      confirmed_in_dialog: true
+      details_missing: true
+
+acceptance:
+  test_cases:
+    - id: "AC-01"
+      given: "按 SSCBench/S4C 口径准备数据与 refined voxel GT"
+      when: "训练完成并在 sequence 09 上评测"
+      then: "IoU >= 41 且 mIoU >= 11"
+      protocol: "SSCBench KITTI-360 (S4C-compatible)"
+    - id: "AC-02"
+      given: "单张 RGB + 相机内参 K（允许固定标定外参）"
+      when: "执行推理"
+      then: "无需额外帧/无需 test-time 优化即可输出 SSCBench 体素预测"
+
+risks:
+  - id: "R1"
+    description: "MapAnything 单图初始化不稳定（尺度/几何）"
+    trigger: "单图缺乏视差/运动信息，预测崩溃或偏差大"
+    impact: "ICA 错位、free-space 监督失真、IoU 难达标"
+    mitigations:
+      - "训练阶段允许使用多帧窗口辅助初始化"
+      - "动态 mask"
+      - "替代方案：MapAnything 仅做离线 teacher 蒸馏（对话提到）"
+  - id: "R2"
+    description: "伪语义噪声污染"
+    trigger: "Mask2Former 在远处/小目标/反光等场景失败"
+    impact: "mIoU 下滑、训练不稳定"
+    mitigations:
+      - "保存像素置信度并加权/ignore（已确认）"
+  - id: "R3"
+    description: "动态物体导致监督冲突"
+    trigger: "车辆/行人运动造成 photo/sem/free-space 不一致"
+    impact: "收敛变差，指标上限受限"
+    mitigations:
+      - "动态 thing 类 mask/降权（已确认）"
+  - id: "R4"
+    description: "坐标系/标定错配导致体素化偏移"
+    trigger: "cam↔velo 外参或 pose 使用错误；分辨率导致投影不一致"
+    impact: "IoU 暗损"
+    mitigations:
+      - "严格按 KITTI-360 标定字段使用（kitti360_docs）"
+      - "一致性检查（缺失/待确认具体验证脚本）"
+
+open_questions:
+  - id: "OQ-01"
+    question: "Mask2Former 伪标签与置信度的落盘格式（png/npy）与目录结构是什么？置信度定义是 logits/entropy/margin 哪一种？"
+    needed_from_user: "输出文件格式、目录命名规则、置信度定义与阈值"
+  - id: "OQ-02"
+    question: "动态 thing 类清单及其 trainId 映射（哪些类要 mask）？"
+    needed_from_user: "具体类别列表与映射表"
+  - id: "OQ-03"
+    question: "free-space/ray consistency 的精确定义、采样方式与权重 schedule（D_hat 版与 T(t) 版）？"
+    needed_from_user: "公式、超参、权重范围"
+  - id: "OQ-04"
+    question: "DINOv2 型号与 adapter/多尺度策略的最终定稿？"
+    needed_from_user: "ViT-Base/Large、输出维度、adapter 结构"
+  - id: "OQ-05"
+    question: "densification（分裂/克隆）具体触发规则、阈值与点数上限？"
+    needed_from_user: "触发条件、阈值、上限与裁剪策略"
+  - id: "OQ-06"
+    question: "训练资源（GPU/显存/时长）与性能目标（吞吐/时延）？"
+    needed_from_user: "硬件与目标预算"
+  - id: "OQ-07"
+    question: "SSCBench 数据根目录与 voxel GT 的实际路径、预测输出 .npy 的目录/命名规范？"
+    needed_from_user: "数据路径与输出规范"
+  - id: "OQ-08"
+    question: "统一错误码体系与日志/监控指标清单是否需要？"
+    needed_from_user: "是否要定义 error codes、需要哪些监控字段"
+
+alignment_questions:
+  note: "对话问答超过 20 个；此处全部纳入并与文档章节关联"
+  items:
+    - qid: 1
+      question_text: "你训练时是否使用 KITTI-360 提供的精确相机位姿与标定来做多帧重投影/渲染监督？"
+      answer_summary: "D：有官方位姿但不确定需要优化；监督帧采样类似 S4C；推理单视角"
+      final_decision: "训练优先固定官方位姿；pose refinement 仅作为后续 ablation（未定为第一版必须）"
+      doc_sections: ["关键约束与假设", "风险 R4"]
+    - qid: 2
+      question_text: "评测是否严格对齐 SSCBench KITTI-360 协议（S4C 口径）？"
+      answer_summary: "A：按 SSCBench 设定跑，GT 使用 S4C refine 过版本"
+      final_decision: "评测完全对齐 S4C/SSCBench"
+      doc_sections: ["KPI/验收标准", "FR-09"]
+    - qid: 3
+      question_text: "是否引入自由空间/射线一致性或伪深度等几何约束？"
+      answer_summary: "A/B/C 都可；伪深度可能难调；MapAnything 已用于初始化"
+      final_decision: "第一版默认 free-space（B）；伪深度作为后续增益项（C）"
+      doc_sections: ["FR-06", "风险 R1"]
+    - qid: 4
+      question_text: "推理阶段“单视角输入”是哪一种？"
+      answer_summary: "A：单张图 feed-forward，不做 test-time 优化"
+      final_decision: "推理单图 feed-forward"
+      doc_sections: ["项目背景与目标", "范围"]
+    - qid: 5
+      question_text: "推理时 3D Gaussians 从哪来？"
+      answer_summary: "单张图经 MapAnything 初始化高斯体→三步细化→体素化评估"
+      final_decision: "采用 MapAnything 初始化 + GaussianFormer 三步细化"
+      doc_sections: ["FR-02", "FR-04"]
+    - qid: 6
+      question_text: "推理时 MapAnything 输入形式？"
+      answer_summary: "只给单张 RGB（与 S4C 一致）"
+      final_decision: "推理只给单张 RGB（并允许 K）"
+      doc_sections: ["关键约束与假设"]
+    - qid: 7
+      question_text: "推理时是否允许使用相机内参 K？"
+      answer_summary: "A：允许"
+      final_decision: "允许使用 K"
+      doc_sections: ["关键约束与假设", "数据设计"]
+    - qid: 8
+      question_text: "评测体素网格坐标系？"
+      answer_summary: "完全复用 S4C（应在 velodyne 坐标系）"
+      final_decision: "对齐 SSCBench velodyne 局部体素"
+      doc_sections: ["FR-09", "数据设计"]
+    - qid: 9
+      question_text: "推理时是否允许使用 cam→velo 外参？"
+      answer_summary: "允许（KITTI-360 文档说明提供）"
+      final_decision: "允许使用固定标定外参"
+      doc_sections: ["关键约束与假设"]
+    - qid: 10
+      question_text: "训练输入图像分辨率/裁剪策略？"
+      answer_summary: "当前做法可能与 S4C 不一致；更高分辨率最好"
+      final_decision: "第一版倾向使用原始分辨率"
+      doc_sections: ["NFR-01", "FR-07"]
+    - qid: 11
+      question_text: "请精确描述预处理（缩放/crop/是否更新K）"
+      answer_summary: "请求检查实现；认为可能使用原始分辨率"
+      final_decision: "实现细节需后续落地确认（但第一版目标为原始分辨率 + 原始伪标签）"
+      doc_sections: ["NFR-01", "Open Questions"]
+    - qid: 12
+      question_text: "伪语义标签是否有原始分辨率版本？"
+      answer_summary: "目前只有 192x640，但可重生成原始分辨率"
+      final_decision: "重生成原始分辨率伪标签"
+      doc_sections: ["FR-07"]
+    - qid: 13
+      question_text: "训练 split 是否包含右目 image_01？"
+      answer_summary: "不确定；先定思路"
+      final_decision: "建议只用左目 image_00（实现待确认）"
+      doc_sections: ["范围", "FR-01"]
+    - qid: 14
+      question_text: "训练多视角采样：相邻多帧 vs 未来侧视角？"
+      answer_summary: "A：允许相邻多帧 + 未来随机侧视角混合"
+      final_decision: "采样策略为混合"
+      doc_sections: ["FR-01"]
+    - qid: 15
+      question_text: "伪标签分辨率对齐策略第一版选哪种？A/B/C"
+      answer_summary: "C：重生成原始分辨率伪标签"
+      final_decision: "第一版默认 C"
+      doc_sections: ["FR-07"]
+    - qid: 16
+      question_text: "伪标签生成模型选择？"
+      answer_summary: "B：Mask2Former"
+      final_decision: "使用 Mask2Former"
+      doc_sections: ["FR-07"]
+    - qid: 17
+      question_text: "Mask2Former 使用 Cityscapes19 还是其它？"
+      answer_summary: "倾向 A；要求我判断"
+      final_decision: "选择 Cityscapes 19 trainId（对齐 S4C mapping）"
+      doc_sections: ["FR-07"]
+    - qid: 18
+      question_text: "是否保存每像素置信度用于降权/忽略？"
+      answer_summary: "A：会"
+      final_decision: "保存置信度"
+      doc_sections: ["FR-07"]
+    - qid: 19
+      question_text: "第一版几何约束选哪种？A/B/C/D"
+      answer_summary: "先测试 B？"
+      final_decision: "第一版默认 B（free-space/ray consistency）"
+      doc_sections: ["FR-06"]
+    - qid: 20
+      question_text: "确认第一版默认设定为 B？"
+      answer_summary: "确认"
+      final_decision: "确认 B"
+      doc_sections: ["FR-06"]
+    - qid: 21
+      question_text: "free-space 第一版用 D_hat / T(t) / 结合？"
+      answer_summary: "C"
+      final_decision: "先 D_hat 跑通，再补 T(t)"
+      doc_sections: ["FR-06"]
+    - qid: 22
+      question_text: "是否屏蔽动态物体区域？"
+      answer_summary: "确认（按建议 A）"
+      final_decision: "第一版默认动态 mask"
+      doc_sections: ["FR-08"]
+
+quality_self_check:
+  coverage_checklist:
+    - "需求（功能/非功能）"
+    - "接口（CLI + Python 模块；服务化 API 标注 missing）"
+    - "数据实体与数据流"
+    - "边界条件/异常场景"
+    - "验收用例与评测口径"
+    - "风险与缓解"
+    - "未决事项与待补充问题"
+    - "问题对齐记录（>=20 且包含全部问答）"
+  origin_statement:
+    from_dialog:
+      - "推理为单图 feed-forward"
+      - "评测对齐 SSCBench/S4C（含 refined voxel GT）"
+      - "伪标签：Mask2Former + Cityscapes19 + 原始分辨率 + 置信度"
+      - "第一版加入 free-space/ray consistency；先 D_hat 再 T(t)"
+      - "动态类 mask/降权"
+      - "训练采样：相邻多帧 + 未来随机侧视角混合"
+      - "目标 IoU>=41, mIoU>=11"
+    missing_or_tbd:
+      - "具体 loss 公式/权重/调度"
+      - "DINOv2 型号与 adapter 设计"
+      - "densification 规则"
+      - "数据落盘路径/格式与输出规范"
+      - "统一错误码体系"
+      - "训练资源与性能目标"
+
+

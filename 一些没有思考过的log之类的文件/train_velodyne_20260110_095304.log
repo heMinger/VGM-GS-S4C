@@ -1,0 +1,69 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+[ WARN:0@4.397] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000001.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.397] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000001.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.397] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000009.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.402] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000009.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.402] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000001.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.402] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000014.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.431] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000014.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.431] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000009.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.431] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000022.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.439] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000022.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.439] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000014.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.439] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000030.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.464] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000030.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.464] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000022.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.464] global loadsave.cpp:275 findDecoder imread_('2013_05_28_drive_0000_sync/image_00/data_192x640/0000000035.png'): can't open/read file: check file path/integrity
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_backend.py", line 165, in <module>
+    from gsplat import csrc as _C
+ImportError: cannot import name 'csrc' from 'gsplat' (/home/lmh/VGM-GS-S4C/gsplat/gsplat/__init__.py)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 469, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 465, in main
+    _run_one_batch(batch[0], step=step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 316, in _run_one_batch
+    renders = renderer.render(
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/render/gsplat_renderer.py", line 78, in render
+    rgb_img, alpha, meta_rgb = rasterization(
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/rendering.py", line 484, in rasterization
+    proj_results = fully_fused_projection(
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_wrapper.py", line 405, in fully_fused_projection
+    return _FullyFusedProjectionPacked.apply(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/autograd/function.py", line 598, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_wrapper.py", line 1607, in forward
+    camera_model_type = _make_lazy_cuda_obj(
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_wrapper.py", line 24, in _make_lazy_cuda_obj
+    from ._backend import _C
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_backend.py", line 198, in <module>
+    _C = load_extension(
+  File "/home/lmh/VGM-GS-S4C/gsplat/gsplat/cuda/_backend.py", line 101, in load_extension
+    compiled = _jit_compile(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/cpp_extension.py", line 1719, in _jit_compile
+    _write_ninja_file_and_build_library(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/cpp_extension.py", line 1819, in _write_ninja_file_and_build_library
+    _write_ninja_file_to_build_library(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/cpp_extension.py", line 2206, in _write_ninja_file_to_build_library
+    cuda_flags = common_cflags + COMMON_NVCC_FLAGS + _get_cuda_arch_flags()
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/cpp_extension.py", line 2000, in _get_cuda_arch_flags
+    raise ValueError(f"Unknown CUDA arch ({arch}) or GPU not supported")
+ValueError: Unknown CUDA arch (10.0) or GPU not supported
+
+ERROR conda.cli.main_run:execute(127): `conda run python -m ssc_gs.ff_train --kitti360_data_path /home/lmh/KITTI-mini --kitti360_pose_path /home/lmh/KITTI-mini/poses --pseudo_seg_path  --split_file /home/lmh/VGM-GS-S4C/ssc_gs/splits/kitti360_mini_train_files.txt --data_fc 3 --mapanything_cache_dir /home/lmh/KITTI-mini/ssc_gs_pointcloud_cache --mapanything_max_points 20000 --mapanything_local_files_only --free_space_lambda 0.5 --free_space_num_samples 64 --mask_dynamic_objects --include_keyframe_supervision --steps 1000 --batch_size 1 --ckpt_dir /home/lmh/VGM-GS-S4C/checkpoints/velodyne_coord --log_every 10 --save_every 200 --lr 1e-4 --sem_lambda 1.0 --smooth_lambda 0.01 --width 640 --height 192 --num_workers 2 --device cuda` failed. (See above for error)
+Using custom split file: /home/lmh/VGM-GS-S4C/ssc_gs/splits/kitti360_mini_train_files.txt
+

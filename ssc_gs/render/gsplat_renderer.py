@@ -18,9 +18,11 @@ from ssc_gs.utils.camera import camtoworld_to_viewmat
 class RenderOutputs:
     rgb: torch.Tensor  # (H,W,3) in [0,1]
     alpha: torch.Tensor  # (H,W,1) in [0,1]
+    depth: Optional[torch.Tensor] = None  # (H,W,1) expected depth in meters
     sem_logits: Optional[torch.Tensor] = None  # (H,W,C)
     meta_rgb: Optional[Dict] = None
     meta_sem: Optional[Dict] = None
+    meta_depth: Optional[Dict] = None
 
 
 class GSplatRenderer:
@@ -96,6 +98,28 @@ class GSplatRenderer:
         rgb_img = rgb_img[0].clamp(0, 1)
         alpha = alpha[0].clamp(0, 1)
 
+        # Render expected depth (weighted average along ray)
+        depth_img, alpha_depth, meta_depth = rasterization(
+            means=means,
+            quats=quats,
+            scales=scales,
+            opacities=opacities,
+            colors=rgb,  # color is unused for depth render, but required by API
+            viewmats=viewmats,
+            Ks=Ks,
+            width=W,
+            height=H,
+            near_plane=self.near_plane,
+            far_plane=self.far_plane,
+            packed=self.packed,
+            rasterize_mode=rasterize_mode,
+            camera_model=self.camera_model,
+            render_mode="ED",  # Expected Depth
+            channel_chunk=self.channel_chunk,
+        )
+        depth_out = depth_img[0]  # (H,W,1)
+        _ = alpha_depth
+
         sem_out = None
         meta_sem = None
         if sem_logits is not None:
@@ -122,4 +146,12 @@ class GSplatRenderer:
             # Use alpha from first pass.
             _ = alpha2
 
-        return RenderOutputs(rgb=rgb_img, alpha=alpha, sem_logits=sem_out, meta_rgb=meta_rgb, meta_sem=meta_sem)
+        return RenderOutputs(
+            rgb=rgb_img,
+            alpha=alpha,
+            depth=depth_out,
+            sem_logits=sem_out,
+            meta_rgb=meta_rgb,
+            meta_sem=meta_sem,
+            meta_depth=meta_depth,
+        )

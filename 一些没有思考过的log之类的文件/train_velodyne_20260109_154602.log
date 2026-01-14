@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 22, in <module>
+    from ssc_gs.initialize.mapanything_init import MapAnythingInitConfig, MapAnythingInitializer
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 268
+    self.save_cached_points(sample_index, points_world)
+    ^
+IndentationError: expected an indented block after 'else' statement on line 266
+
+ERROR conda.cli.main_run:execute(127): `conda run python -m ssc_gs.ff_train --kitti360_data_path /home/lmh/KITTI-mini --kitti360_pose_path /home/lmh/KITTI-mini/poses --pseudo_seg_path  --split_file /home/lmh/VGM-GS-S4C/ssc_gs/splits/kitti360_mini_train_files.txt --data_fc 3 --mapanything_cache_dir /home/lmh/KITTI-mini/ssc_gs_pointcloud_cache --mapanything_max_points 20000 --mapanything_local_files_only --free_space_lambda 0.5 --free_space_num_samples 64 --mask_dynamic_objects --include_keyframe_supervision --steps 1000 --batch_size 1 --ckpt_dir /home/lmh/VGM-GS-S4C/checkpoints/velodyne_coord --log_every 10 --save_every 200 --lr 1e-4 --sem_lambda 1.0 --smooth_lambda 0.01 --width 640 --height 192 --num_workers 2 --device cuda` failed. (See above for error)

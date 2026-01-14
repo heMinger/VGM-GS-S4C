@@ -1,0 +1,39 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using custom split file: /home/lmh/VGM-GS-S4C/ssc_gs/splits/kitti360_mini_seq0_train_files.txt
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: 5ce6474d-e94e-4c5a-b2b5-a3bf394cefae)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Retrying in 1s [Retry 1/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: e4de192b-d191-4bf9-b4a0-9f1184fc25ec)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Retrying in 2s [Retry 2/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: e838b8ba-b5d9-4609-aee4-58d3a1a4de6e)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Retrying in 4s [Retry 3/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: 73643d32-acad-47f6-ac46-55e30dcdb15e)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Retrying in 8s [Retry 4/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: 632478c5-9a4a-410c-aed4-4293a970028d)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Retrying in 8s [Retry 5/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /facebook/map-anything-apache/resolve/main/config.json (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))'), '(Request ID: c7649b67-d8c3-4698-84ce-85d80f791f43)')' thrown while requesting HEAD https://huggingface.co/facebook/map-anything-apache/resolve/main/config.json
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 448, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 444, in main
+    _run_one_batch(batch[0], step=step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 266, in _run_one_batch
+    init_points_world = map_init.infer_points_from_window(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 110, in infer_points_from_window
+    model = self._lazy_load_model()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 46, in _lazy_load_model
+    self._model = MapAnything.from_pretrained(self.cfg.hf_model_name, local_files_only=bool(self.cfg.local_files_only)).to(self.device)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/hub_mixin.py", line 568, in from_pretrained
+    instance = cls._from_pretrained(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/hub_mixin.py", line 791, in _from_pretrained
+    model = cls(**model_kwargs)
+TypeError: MapAnything.__init__() missing 5 required positional arguments: 'name', 'encoder_config', 'info_sharing_config', 'pred_head_config', and 'geometric_input_config'

@@ -1,0 +1,49 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using resized resolution: 640x192
+Using explicit segmentation subfolder: data_rect
+epoch=0 step=0 loss=0.3039 photo=0.3037 sem=0.0000 fs=0.0000 smooth=0.0287 voxel_reg=0.6475 sup_views=2
+epoch=0 step=10 loss=0.2930 photo=0.2927 sem=0.0000 fs=0.0000 smooth=0.0275 voxel_reg=0.6430 sup_views=2
+epoch=0 step=20 loss=0.2595 photo=0.2592 sem=0.0000 fs=0.0000 smooth=0.0227 voxel_reg=0.6412 sup_views=2
+epoch=0 step=30 loss=0.2639 photo=0.2637 sem=0.0000 fs=0.0000 smooth=0.0230 voxel_reg=0.6406 sup_views=2
+epoch=0 step=40 loss=0.2373 photo=0.2371 sem=0.0000 fs=0.0000 smooth=0.0177 voxel_reg=0.6439 sup_views=2
+epoch=0 step=50 loss=0.2686 photo=0.2684 sem=0.0000 fs=0.0000 smooth=0.0162 voxel_reg=0.6409 sup_views=2
+epoch=0 step=60 loss=0.2610 photo=0.2608 sem=0.0000 fs=0.0000 smooth=0.0171 voxel_reg=0.6454 sup_views=2
+epoch=0 step=70 loss=0.1998 photo=0.1997 sem=0.0000 fs=0.0000 smooth=0.0137 voxel_reg=0.6443 sup_views=2
+epoch=0 step=80 loss=0.2785 photo=0.2784 sem=0.0000 fs=0.0000 smooth=0.0131 voxel_reg=0.6412 sup_views=2
+epoch=0 step=90 loss=0.2550 photo=0.2549 sem=0.0000 fs=0.0000 smooth=0.0120 voxel_reg=0.6428 sup_views=2
+epoch=0 step=100 loss=0.2637 photo=0.2635 sem=0.0000 fs=0.0000 smooth=0.0126 voxel_reg=0.6463 sup_views=2
+epoch=0 step=110 loss=0.2581 photo=0.2579 sem=0.0000 fs=0.0000 smooth=0.0112 voxel_reg=0.6444 sup_views=2
+epoch=0 step=120 loss=0.2546 photo=0.2545 sem=0.0000 fs=0.0000 smooth=0.0127 voxel_reg=0.6498 sup_views=2
+epoch=0 step=130 loss=0.2146 photo=0.2145 sem=0.0000 fs=0.0000 smooth=0.0092 voxel_reg=0.6488 sup_views=2
+epoch=0 step=140 loss=0.2167 photo=0.2166 sem=0.0000 fs=0.0000 smooth=0.0092 voxel_reg=0.6516 sup_views=2
+epoch=0 step=150 loss=0.2346 photo=0.2345 sem=0.0000 fs=0.0000 smooth=0.0108 voxel_reg=0.6434 sup_views=2
+epoch=0 step=160 loss=0.2486 photo=0.2486 sem=0.0000 fs=0.0000 smooth=0.0079 voxel_reg=0.6378 sup_views=2
+epoch=0 step=170 loss=0.1829 photo=0.1829 sem=0.0000 fs=0.0000 smooth=0.0071 voxel_reg=0.6421 sup_views=2
+epoch=0 step=180 loss=0.2186 photo=0.2185 sem=0.0000 fs=0.0000 smooth=0.0081 voxel_reg=0.6461 sup_views=2
+epoch=0 step=190 loss=0.2581 photo=0.2581 sem=0.0000 fs=0.0000 smooth=0.0066 voxel_reg=0.6411 sup_views=2
+epoch=0 step=200 loss=0.2590 photo=0.2590 sem=0.0000 fs=0.0000 smooth=0.0066 voxel_reg=0.6438 sup_views=2
+epoch=0 step=210 loss=0.2192 photo=0.2191 sem=0.0000 fs=0.0000 smooth=0.0067 voxel_reg=0.6398 sup_views=2
+epoch=0 step=220 loss=0.2134 photo=0.2133 sem=0.0000 fs=0.0000 smooth=0.0058 voxel_reg=0.6488 sup_views=2
+epoch=0 step=230 loss=0.2222 photo=0.2221 sem=0.0000 fs=0.0000 smooth=0.0056 voxel_reg=0.6430 sup_views=2
+epoch=0 step=240 loss=0.1813 photo=0.1813 sem=0.0000 fs=0.0000 smooth=0.0047 voxel_reg=0.6392 sup_views=2
+epoch=0 step=250 loss=0.1977 photo=0.1976 sem=0.0000 fs=0.0000 smooth=0.0052 voxel_reg=0.6405 sup_views=2
+epoch=0 step=260 loss=0.2668 photo=0.2668 sem=0.0000 fs=0.0000 smooth=0.0047 voxel_reg=0.6479 sup_views=2
+epoch=0 step=270 loss=0.2141 photo=0.2140 sem=0.0000 fs=0.0000 smooth=0.0053 voxel_reg=0.6387 sup_views=2
+epoch=0 step=280 loss=0.2053 photo=0.2052 sem=0.0000 fs=0.0000 smooth=0.0050 voxel_reg=0.6488 sup_views=2
+epoch=0 step=290 loss=0.2256 photo=0.2255 sem=0.0000 fs=0.0000 smooth=0.0048 voxel_reg=0.6475 sup_views=2
+epoch=0 step=300 loss=0.2091 photo=0.2091 sem=0.0000 fs=0.0000 smooth=0.0039 voxel_reg=0.6391 sup_views=2
+epoch=0 step=310 loss=0.2115 photo=0.2114 sem=0.0000 fs=0.0000 smooth=0.0040 voxel_reg=0.6413 sup_views=2
+epoch=0 step=320 loss=0.2280 photo=0.2279 sem=0.0000 fs=0.0000 smooth=0.0048 voxel_reg=0.6412 sup_views=2
+epoch=0 step=330 loss=0.2163 photo=0.2162 sem=0.0000 fs=0.0000 smooth=0.0042 voxel_reg=0.6461 sup_views=2
+epoch=0 step=340 loss=0.1924 photo=0.1923 sem=0.0000 fs=0.0000 smooth=0.0030 voxel_reg=0.6433 sup_views=2
+epoch=0 step=350 loss=0.1774 photo=0.1774 sem=0.0000 fs=0.0000 smooth=0.0042 voxel_reg=0.6381 sup_views=2
+epoch=0 step=360 loss=0.2188 photo=0.2188 sem=0.0000 fs=0.0000 smooth=0.0032 voxel_reg=0.6384 sup_views=2
+epoch=0 step=370 loss=0.2277 photo=0.2276 sem=0.0000 fs=0.0000 smooth=0.0040 voxel_reg=0.6528 sup_views=2
+epoch=0 step=380 loss=0.1896 photo=0.1896 sem=0.0000 fs=0.0000 smooth=0.0032 voxel_reg=0.6404 sup_views=2
+epoch=0 step=390 loss=0.2367 photo=0.2366 sem=0.0000 fs=0.0000 smooth=0.0031 voxel_reg=0.6440 sup_views=2

@@ -1,0 +1,36 @@
+usage: SSCBenchmark evaluation (feed-forward GS->voxel) [-h]
+                                                        --sscbench_data_root
+                                                        SSCBENCH_DATA_ROOT
+                                                        --voxel_gt_path
+                                                        VOXEL_GT_PATH
+                                                        --checkpoint
+                                                        CHECKPOINT
+                                                        [--max_samples MAX_SAMPLES]
+                                                        [--full]
+                                                        [--sequences SEQUENCES [SEQUENCES ...]]
+                                                        [--resolution RESOLUTION RESOLUTION]
+                                                        [--native_resolution]
+                                                        [--disable_mapanything_init]
+                                                        [--mapanything_hf_model_name MAPANYTHING_HF_MODEL_NAME]
+                                                        [--mapanything_cache_dir MAPANYTHING_CACHE_DIR]
+                                                        [--mapanything_max_points MAPANYTHING_MAX_POINTS]
+                                                        [--mapanything_n_views MAPANYTHING_N_VIEWS]
+                                                        [--mapanything_dilation MAPANYTHING_DILATION]
+                                                        [--mapanything_force_recompute]
+                                                        [--mapanything_local_files_only]
+                                                        [--mapanything_cached_only]
+                                                        [--init_opacity INIT_OPACITY]
+                                                        [--sigma_cutoff SIGMA_CUTOFF]
+                                                        [--sigma_sweep [SIGMA_SWEEP ...]]
+                                                        [--pred_sem_channels PRED_SEM_CHANNELS]
+                                                        [--use_additional_invalids]
+                                                        [--voxel_mode {gaussian_kernel,opacity_sum}]
+                                                        [--voxel_max_radius VOXEL_MAX_RADIUS]
+                                                        [--sanity_hard_voxelize]
+                                                        [--debug_stats]
+                                                        [--debug_first_n DEBUG_FIRST_N]
+                                                        [--device DEVICE]
+                                                        [--strict {0,1}]
+                                                        [--pose_source {kitti360,none}]
+                                                        [--pose_root POSE_ROOT]
+SSCBenchmark evaluation (feed-forward GS->voxel): error: the following arguments are required: --sscbench_data_root/-ssc, --voxel_gt_path/-vgt

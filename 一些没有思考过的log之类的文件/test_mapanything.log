@@ -1,0 +1,62 @@
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/test_mapanything_single_frame.py", line 179, in test_mapanything
+    points_inferred = initializer.infer_points_from_window(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 110, in infer_points_from_window
+    model = self._lazy_load_model()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 46, in _lazy_load_model
+    self._model = MapAnything.from_pretrained(self.cfg.hf_model_name, local_files_only=bool(self.cfg.local_files_only)).to(self.device)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/hub_mixin.py", line 568, in from_pretrained
+    instance = cls._from_pretrained(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/huggingface_hub/hub_mixin.py", line 791, in _from_pretrained
+    model = cls(**model_kwargs)
+TypeError: MapAnything.__init__() missing 5 required positional arguments: 'name', 'encoder_config', 'info_sharing_config', 'pred_head_config', and 'geometric_input_config'
+
+
+================================================================================
+MapAnything 原始分辨率单帧测试
+================================================================================
+
+📍 设备: cuda
+
+📂 加载数据...
+✅ 加载图像: /home/lmh/KITTI-mini/data_2d_raw/2013_05_28_drive_0000_sync/image_00/data_rect/0000000001.png
+   分辨率: 1408×376 (W×H)
+✅ 加载位姿: /home/lmh/KITTI-mini/poses/2013_05_28_drive_0000_sync/poses.txt
+   Frame 1 pose:
+tensor([ 846.2468, 3725.0757,  115.2776])
+✅ 加载相机内参: /home/lmh/KITTI-mini/calibration/perspective.txt
+   K_norm:
+tensor([[0.3924, 0.0000, 0.4844],
+        [0.0000, 1.4696, 0.6350],
+        [0.0000, 0.0000, 1.0000]])
+
+🔧 初始化 MapAnything...
+✅ 发现本地权重: /home/lmh/VGM-GS-S4C/map-anything/ckpt
+✅ 发现缓存: /home/lmh/KITTI-mini/ssc_gs_pointcloud_cache/00000001.npz
+   测试两种模式: 1) 使用缓存  2) 重新推理
+✅ MapAnythingInitializer 创建成功
+
+--------------------------------------------------------------------------------
+模式 1: 加载缓存点云
+--------------------------------------------------------------------------------
+✅ 成功加载缓存点云
+   点数: 20138
+   形状: torch.Size([20138, 3])
+   范围 X: [771.43, 881.06]
+   范围 Y: [3652.50, 3722.66]
+   范围 Z: [113.50, 121.89]
+   空间范围: X=109.63m, Y=70.15m, Z=8.38m
+   ⚠️  点云范围偏大，可能包含远距离点
+
+--------------------------------------------------------------------------------
+模式 2: MapAnything 实时推理（原始分辨率）
+--------------------------------------------------------------------------------
+🚀 开始推理...
+   输入图像: 1408×376 (原始分辨率)
+
+❌ 推理失败: MapAnything.__init__() missing 5 required positional arguments: 'name', 'encoder_config', 'info_sharing_config', 'pred_head_config', and 'geometric_input_config'
+

@@ -1,0 +1,41 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using resized resolution: 640x192
+Using explicit segmentation subfolder: data_rect
+epoch=0 step=0 loss=3.3361 photo=0.3042 sem=2.9986 fs=0.0660 smooth=0.0333 voxel_reg=0.6365 sup_views=2
+epoch=0 step=10 loss=3.0309 photo=0.3215 sem=2.6810 fs=0.0562 smooth=0.0308 voxel_reg=0.6503 sup_views=2
+epoch=0 step=20 loss=2.7641 photo=0.2804 sem=2.4486 fs=0.0698 smooth=0.0257 voxel_reg=0.6633 sup_views=2
+epoch=0 step=30 loss=2.6932 photo=0.3465 sem=2.3203 fs=0.0524 smooth=0.0226 voxel_reg=0.6747 sup_views=2
+epoch=0 step=40 loss=2.4099 photo=0.3073 sem=2.0755 fs=0.0538 smooth=0.0196 voxel_reg=0.6917 sup_views=2
+epoch=0 step=50 loss=1.3192 photo=0.2172 sem=1.0648 fs=0.0742 smooth=0.0194 voxel_reg=0.7049 sup_views=2
+epoch=0 step=60 loss=1.7033 photo=0.2617 sem=1.4158 fs=0.0512 smooth=0.0193 voxel_reg=0.6935 sup_views=2
+epoch=0 step=70 loss=0.9150 photo=0.2229 sem=0.6517 fs=0.0805 smooth=0.0155 voxel_reg=0.7239 sup_views=2
+epoch=0 step=80 loss=1.3944 photo=0.2483 sem=1.1089 fs=0.0740 smooth=0.0120 voxel_reg=0.7317 sup_views=2
+epoch=0 step=90 loss=1.2299 photo=0.2909 sem=0.9153 fs=0.0471 smooth=0.0126 voxel_reg=0.7158 sup_views=2
+epoch=0 step=100 loss=1.5020 photo=0.3016 sem=1.1735 fs=0.0537 smooth=0.0130 voxel_reg=0.7065 sup_views=2
+epoch=0 step=110 loss=1.1454 photo=0.2547 sem=0.8546 fs=0.0721 smooth=0.0098 voxel_reg=0.7217 sup_views=2
+epoch=0 step=120 loss=1.3587 photo=0.3267 sem=1.0035 fs=0.0567 smooth=0.0123 voxel_reg=0.7123 sup_views=2
+epoch=0 step=130 loss=0.5528 photo=0.2163 sem=0.2976 fs=0.0777 smooth=0.0099 voxel_reg=0.7295 sup_views=2
+epoch=0 step=140 loss=0.9526 photo=0.2458 sem=0.6714 fs=0.0706 smooth=0.0085 voxel_reg=0.7158 sup_views=2
+epoch=0 step=150 loss=0.8378 photo=0.2873 sem=0.5202 fs=0.0605 smooth=0.0097 voxel_reg=0.7132 sup_views=2
+epoch=0 step=160 loss=1.0864 photo=0.3181 sem=0.7436 fs=0.0493 smooth=0.0084 voxel_reg=0.7006 sup_views=2
+epoch=0 step=170 loss=0.8964 photo=0.2541 sem=0.6086 fs=0.0672 smooth=0.0067 voxel_reg=0.6929 sup_views=2
+epoch=0 step=180 loss=0.7781 photo=0.2742 sem=0.4782 fs=0.0515 smooth=0.0094 voxel_reg=0.6743 sup_views=2
+epoch=0 step=190 loss=0.8197 photo=0.2604 sem=0.5321 fs=0.0543 smooth=0.0066 voxel_reg=0.6729 sup_views=2
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 503, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 481, in main
+    _run_one_batch(batch[0], step=global_step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 310, in _run_one_batch
+    init_points_velo = map_init.infer_points_from_window(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 149, in infer_points_from_window
+    raise RuntimeError(
+RuntimeError: MapAnything cached-only mode: missing cache for sample_index=0. Expected file: /home/lmh/KITTI-mini/ssc_gs_pointcloud_cache/00000000.npz. Either precompute caches, disable MapAnything init, or allow online model loading.

@@ -1,0 +1,24 @@
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using custom split file: ssc_gs/splits/kitti360_mini_train_files.txt
+[ WARN:0@4.207] global loadsave.cpp:275 findDecoder imread_('/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr/2013_05_28_drive_0000_sync/image_00/data_192x640/0000000001.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.214] global loadsave.cpp:275 findDecoder imread_('/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr/2013_05_28_drive_0000_sync/image_00/data_192x640/0000000009.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.218] global loadsave.cpp:275 findDecoder imread_('/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr/2013_05_28_drive_0000_sync/image_00/data_192x640/0000000014.png'): can't open/read file: check file path/integrity
+[ WARN:0@4.225] global loadsave.cpp:275 findDecoder imread_('/data/lmh_data/KITTI360/panoptic_deeplab_R101_os32_cityscapes_hr/2013_05_28_drive_0000_sync/image_00/data_192x640/0000000022.png'): can't open/read file: check file path/integrity
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 448, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 426, in main
+    _run_one_batch(batch[0], step=global_step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 266, in _run_one_batch
+    init_points_world = map_init.infer_points_from_window(
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/initialize/mapanything_init.py", line 96, in infer_points_from_window
+    raise RuntimeError(
+RuntimeError: MapAnything cached-only mode: missing cache for sample_index=0. Expected file: /home/lmh/KITTI-mini/ssc_gs_pointcloud_cache/00000000.npz. Either precompute caches, disable MapAnything init, or allow online model loading.

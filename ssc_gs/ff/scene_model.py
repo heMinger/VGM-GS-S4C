@@ -37,6 +37,14 @@ class FFSceneConfig:
     depth_min: float = 1.0
     depth_max: float = 72.0
 
+    # Opacity initialization (probability space, in [0,1]) used when `init_points_world` is provided.
+    init_opacity: float = 0.1
+
+    # Backward-compat: existing FF checkpoints were trained with a legacy opacity update.
+    # If True, applies refiner deltas in logit space via logit(opacity) + d_opacity.
+    # If False (default), uses the legacy update (opacity + d_opacity) followed by sigmoid.
+    opacity_delta_in_logit_space: bool = False
+
     min_scale: float = 0.05
     max_scale: float = 1.2
 
@@ -57,8 +65,8 @@ class FFSceneConfig:
     # ICA (Image Cross-Attention)
     ica_heads: int = 8  # kept for backward-compat; not used by DeformableICA
 
-    # Phase3 refinement loop
-    num_refine_layers: int = 3
+    # Phase3 refinement loop (GaussianFormer uses 4 for KITTI-360)
+    num_refine_layers: int = 4
 
     # Deformable ICA (GaussianFormer-like)
     ica_num_points: int = 7
@@ -466,14 +474,19 @@ class FFSceneModel(nn.Module):
         camtoworlds: List[torch.Tensor],
         encoder_index: int = 0,
         supervise_indices: Optional[List[int]] = None,
-        # Optional external initialization (e.g., MapAnything point cloud in WORLD frame).
-        init_points_world: Optional[torch.Tensor] = None,
+        # Optional external initialization (e.g., MapAnything point cloud in VELODYNE frame).
+        init_points_velo: Optional[torch.Tensor] = None,
+        # Velodyne-to-world transform (required when init_points_velo is provided).
+        velo_to_world: Optional[torch.Tensor] = None,
         # Self-encoding Gaussian-to-Voxel (GaussianFormer-like) to build voxel context.
         T_velo_to_cam: Optional[torch.Tensor] = None,
         voxel_grid: Optional[VoxelGridSpec] = None,
         voxel_max_radius: int = 3,
     ) -> Dict[str, torch.Tensor]:
-        """Predict a scene Gaussian set in WORLD coordinates.
+        """Predict a scene Gaussian set in VELODYNE coordinates.
+
+        The model outputs Gaussians in velodyne coordinates for direct evaluation
+        against SSCBench grid. Rendering converts to world/camera coordinates internally.
 
         During training, you should pass multiple views and set supervise_indices.
         During evaluation/inference, you can pass a single image (len==1).
@@ -491,45 +504,58 @@ class FFSceneModel(nn.Module):
         ones = None
         pred_depth = enc["pred_depth"]
 
-        if init_points_world is None:
-            means_cam = enc["means_cam"]
-            ones = torch.ones((means_cam.shape[0], 1), device=means_cam.device, dtype=means_cam.dtype)
-            means_world = (c2w0 @ torch.cat([means_cam, ones], dim=1).t()).t()[:, :3]
-            anchor_feat = enc["anchor_feat"]
-            rgb = enc["rgb"]
-            sem_logits = enc["sem_logits"]
-            opacities = enc["opacities"].view(-1)
-            scales = enc["scales"]
-        else:
-            # External init: points are already in WORLD coords.
-            means_world = init_points_world.to(device=img0.device, dtype=img0.dtype)
-            if means_world.dim() != 2 or means_world.shape[1] != 3:
-                raise ValueError(f"Expected init_points_world (P,3), got {tuple(means_world.shape)}")
+        # Store velodyne coordinates (for output/evaluation)
+        means_velo: Optional[torch.Tensor] = None
 
-            P = int(means_world.shape[0])
-            if P == 0:
-                raise ValueError("init_points_world is empty")
+        # IMPORTANT: DINO self-encoding initialization is DISABLED.
+        # We require external initialization points (MapAnything) in VELODYNE coords.
+        if init_points_velo is None:
+            raise ValueError(
+                "FFSceneModel requires MapAnything initialization (init_points_velo). "
+                "DINO token-grid self-encoding init has been disabled. "
+                "Enable MapAnything and provide either cached points (--mapanything_cached_only) "
+                "or allow online/local inference to generate caches."
+            )
 
-            # Initialize per-point anchor features by projecting into the keyframe and sampling DINO features.
-            feat0 = enc["feat_pyr"]["f"]  # (1,F,h,w)
-            grid0, valid0 = self._project_world_to_view_grid(means_world=means_world, camtoworld=c2w0, K_norm=K0)
-            anchor_feat = self._sample_feat_at_grid(feat0, grid0, align_corners=False)
-            if valid0 is not None:
-                anchor_feat = anchor_feat * valid0.to(anchor_feat.dtype)[:, None]
+        # External init: points are in VELODYNE coords.
+        means_velo = init_points_velo.to(device=img0.device, dtype=img0.dtype)
+        if means_velo.dim() != 2 or means_velo.shape[1] != 3:
+            raise ValueError(f"Expected init_points_velo (P,3), got {tuple(means_velo.shape)}")
 
-            # Initialize RGB by sampling the keyframe image (in [0,1]).
-            img0_01 = ((img0[None] + 1.0) * 0.5).clamp(0, 1)
-            rgb = self._sample_feat_at_grid(img0_01, grid0, align_corners=False).clamp(0, 1)
+        P = int(means_velo.shape[0])
+        if P == 0:
+            raise ValueError("init_points_velo is empty")
 
-            # Conservative defaults for other attributes; refinement will learn to adjust.
-            sem_logits = torch.zeros((P, self.cfg.num_classes), device=means_world.device, dtype=means_world.dtype)
-            opacities = torch.full((P,), 0.1, device=means_world.device, dtype=means_world.dtype)
-            scales = torch.full((P, 3), float(self.cfg.min_scale), device=means_world.device, dtype=means_world.dtype)
+        # Convert velodyne to world coordinates for rendering
+        if velo_to_world is None:
+            raise ValueError("velo_to_world must be provided when using init_points_velo")
+        v2w = velo_to_world.to(device=means_velo.device, dtype=means_velo.dtype)
+        ones_v = torch.ones((P, 1), device=means_velo.device, dtype=means_velo.dtype)
+        means_world = (v2w @ torch.cat([means_velo, ones_v], dim=1).t()).t()[:, :3]
 
-            # Compute camera-frame centers for optional voxel interaction.
-            worldtocam0 = torch.linalg.inv(c2w0)
-            ones = torch.ones((P, 1), device=means_world.device, dtype=means_world.dtype)
-            means_cam = (worldtocam0 @ torch.cat([means_world, ones], dim=1).t()).t()[:, :3]
+        # Initialize per-point anchor features by projecting into the keyframe and sampling DINO features.
+        feat0 = enc["feat_pyr"]["f"]  # (1,F,h,w)
+        grid0, valid0 = self._project_world_to_view_grid(means_world=means_world, camtoworld=c2w0, K_norm=K0)
+        anchor_feat = self._sample_feat_at_grid(feat0, grid0, align_corners=False)
+        if valid0 is not None:
+            anchor_feat = anchor_feat * valid0.to(anchor_feat.dtype)[:, None]
+
+        # Initialize RGB by sampling the keyframe image (in [0,1]).
+        img0_01 = ((img0[None] + 1.0) * 0.5).clamp(0, 1)
+        rgb = self._sample_feat_at_grid(img0_01, grid0, align_corners=False).clamp(0, 1)
+
+        # Conservative defaults for other attributes; refinement will learn to adjust.
+        sem_logits = torch.zeros((P, self.cfg.num_classes), device=means_velo.device, dtype=means_velo.dtype)
+        init_opacity = float(self.cfg.init_opacity)
+        if not (0.0 < init_opacity < 1.0):
+            raise ValueError(f"Expected cfg.init_opacity in (0,1), got {init_opacity}")
+        opacities = torch.full((P,), init_opacity, device=means_velo.device, dtype=means_velo.dtype)
+        scales = torch.full((P, 3), float(self.cfg.min_scale), device=means_velo.device, dtype=means_velo.dtype)
+
+        # Compute camera-frame centers for optional voxel interaction.
+        worldtocam0 = torch.linalg.inv(c2w0)
+        ones = torch.ones((P, 1), device=means_world.device, dtype=means_world.dtype)
+        means_cam = (worldtocam0 @ torch.cat([means_world, ones], dim=1).t()).t()[:, :3]
 
         # Build feature pyramids for all provided views (multi-view, multi-level deformable ICA).
         # DINO is frozen; this is the main added compute for GaussianFormer-like ICA.
@@ -553,8 +579,8 @@ class FFSceneModel(nn.Module):
         if T_velo_to_cam is not None and voxel_grid is None:
             voxel_grid = VoxelGridSpec(voxel_size=float(self.cfg.voxel_grid_voxel_size), dims_xyz=tuple(self.cfg.voxel_grid_dims_xyz))
 
-        means_velo = None
-        if T_velo_to_cam is not None:
+        # Only recompute means_velo from means_cam if it wasn't already set by init_points_velo
+        if means_velo is None and T_velo_to_cam is not None:
             T_velo_to_cam = T_velo_to_cam.to(device=means_cam.device, dtype=means_cam.dtype)
             cam_to_velo = torch.linalg.inv(T_velo_to_cam)
             means_velo = (cam_to_velo @ torch.cat([means_cam, ones], dim=1).t()).t()[:, :3]
@@ -640,18 +666,24 @@ class FFSceneModel(nn.Module):
             anchor_feat = anchor_feat + ref["d_feat"]
             rgb = (rgb + ref["d_rgb"]).clamp(0, 1)
             sem_logits = sem_logits + ref["d_sem"]
-            opacities = (opacities + ref["d_opacity"]).sigmoid().view(-1)
+            if bool(getattr(self.cfg, "opacity_delta_in_logit_space", False)):
+                eps = 1e-6
+                opacities_logit = torch.logit(opacities.clamp(eps, 1.0 - eps))
+                opacities = torch.sigmoid(opacities_logit + ref["d_opacity"].view(-1)).view(-1)
+            else:
+                opacities = (opacities + ref["d_opacity"]).sigmoid().view(-1)
             scales = scales * torch.exp(ref["d_scale"].clamp(min=-2.0, max=2.0))
             scales = scales.clamp(min=self.cfg.min_scale, max=self.cfg.max_scale)
 
         mv_feat = torch.zeros_like(anchor_feat)
 
         # Identity quaternion in gsplat convention (wxyz)
-        quats = torch.zeros((means_world.shape[0], 4), device=means_world.device, dtype=means_world.dtype)
+        quats = torch.zeros((means_velo.shape[0], 4), device=means_velo.device, dtype=means_velo.dtype)
         quats[:, 0] = 1.0
 
         return {
-            "means_world": means_world,
+            "means_velo": means_velo,      # Velodyne coordinates (for evaluation)
+            "means_world": means_world,    # World coordinates (for rendering)
             "quats": quats,
             "scales": scales,
             "opacities": opacities,

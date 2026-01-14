@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/scripts/evaluate_ff_sscbench.py", line 812, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/scripts/evaluate_ff_sscbench.py", line 331, in main
+    ckpt_path = _resolve_checkpoint_path(args.checkpoint)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/scripts/evaluate_ff_sscbench.py", line 135, in _resolve_checkpoint_path
+    raise FileNotFoundError(cp_arg)
+FileNotFoundError: checkpoints/checkpoints_seq0_mapanything/latest.ckpt

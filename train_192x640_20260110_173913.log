@@ -1,0 +1,41 @@
+nvcc warning : incompatible redefinition for option 'compiler-bindir', the last value of this option was used
+Using cache found in /home/lmh/.cache/torch/hub/facebookresearch_dinov2_main
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lmh/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+Using resized resolution: 640x192
+Using explicit segmentation subfolder: data_rect
+epoch=0 step=0 loss=0.2390 photo=0.2388 sem=0.0000 fs=0.0000 smooth=0.0277 voxel_reg=0.6291 sup_views=2
+Traceback (most recent call last):
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/pathlib.py", line 1175, in mkdir
+    self._accessor.mkdir(self, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/lmh_data/VGM-GS-S4C-192x640'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/pathlib.py", line 1175, in mkdir
+    self._accessor.mkdir(self, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/lmh_data'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 503, in <module>
+    main()
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 481, in main
+    _run_one_batch(batch[0], step=global_step, epoch=epoch)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 464, in _run_one_batch
+    save_checkpoint(ckpt_dir / "latest.pt", step=step, model=model, opt=opt, extra=extra)
+  File "/home/lmh/VGM-GS-S4C/ssc_gs/ff_train.py", line 35, in save_checkpoint
+    path.parent.mkdir(parents=True, exist_ok=True)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/pathlib.py", line 1179, in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/pathlib.py", line 1179, in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+  File "/home/lmh/anaconda3/envs/vgm-gs-s4c/lib/python3.10/pathlib.py", line 1175, in mkdir
+    self._accessor.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/data'
